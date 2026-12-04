@@ -14,9 +14,7 @@ import os
 
 import numpy as np
 import pandas as pd
-from common import RESULTS, ROOT
-
-TABLES = os.path.join(ROOT, "tables")
+from common import RESULTS, TABLES
 # k and the DF threshold θ are tuned per bootstrap (auto); SC = signature check.
 # words_k7 / _df0.1 / _df0.15: fixed k = 7 and fixed θ (sensitivity)
 METHODS = [("words_kauto", "LSH (shingles)"), ("words_kauto_dfauto", "LSH (shingles, DF)"),

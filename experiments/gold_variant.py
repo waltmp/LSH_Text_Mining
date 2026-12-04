@@ -21,7 +21,7 @@ from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
-from common import BOOTSTRAP_SEED, N_BOOTSTRAPS, RESULTS, ROOT
+from common import BOOTSTRAP_SEED, N_BOOTSTRAPS, RESULTS, ROOT, TABLES
 
 METHODS = [("LSH (shingles)", "words", "lsh_msm_words_k7"), ("MSMP", "msmp", "lsh_msm_msmp"),
            ("MSMP+", "msmpplus", "lsh_msm_msmpplus")]
@@ -88,8 +88,8 @@ def table():
                  for g in ("exact", "normalised")]
         lines.append(f"{x['method']} & {x['row'].replace('%', chr(92) + '%')} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    os.makedirs(os.path.join(ROOT, "tables"), exist_ok=True)
-    with open(os.path.join(ROOT, "tables", "gold_standard.tex"), "w") as fh:
+    os.makedirs(TABLES, exist_ok=True)
+    with open(os.path.join(TABLES, "gold_standard.tex"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
     t.to_csv(os.path.join(RESULTS, "gold_standard.csv"), index=False)
     print("-> tables/gold_standard.tex, results/gold_standard.csv")

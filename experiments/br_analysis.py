@@ -41,7 +41,7 @@ from multiprocessing import Pool
 import os
 
 import numpy as np
-from common import BOOTSTRAP_SEED, RESULTS, gold_suffix, parse_args, settings_for
+from common import BOOTSTRAP_SEED, RESULTS, TABLES, gold_suffix, parse_args, settings_for
 from lsh_setup import candidates, signatures_for
 from scipy import sparse
 
@@ -289,7 +289,7 @@ def main():
     write("br_failure_summary.csv", summary)
 
     # LaTeX table (booktabs)
-    os.makedirs(os.path.join(os.path.dirname(RESULTS), "tables"), exist_ok=True)
+    os.makedirs(TABLES, exist_ok=True)
     names = {f"words_k7{gold_suffix()}": "LSH (shingles)", f"msmpplus{gold_suffix()}": "MSMP+",
              f"msmp{gold_suffix()}": "MSMP", f"{DF_TAG}{gold_suffix()}": "LSH (shingles, DF)"}
     lines = [r"\begin{tabular}{llrrrrrrrr}", r"\toprule",
@@ -302,7 +302,7 @@ def main():
                      f"{s['t']:.2f} & {s['fraction']:.4f} & "
                      + " & ".join(f"{s[c]:.2f}" for c in CATEGORIES) + f" & {s['F1']:.3f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    with open(os.path.join(os.path.dirname(RESULTS), "tables", f"br_failure{gold_suffix()}.tex"), "w") as f:
+    with open(os.path.join(TABLES, f"br_failure{gold_suffix()}.tex"), "w") as f:
         f.write("\n".join(lines) + "\n")
     print("\nwritten: results/br_failure.csv, br_failure_summary.csv, br_scurve.csv, "
           "br_jaccard.csv, tables/br_failure.tex")

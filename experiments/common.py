@@ -18,6 +18,9 @@ sys.path.insert(0, ROOT)
 # output folder; TV_RESULTS (or --out) redirects it, e.g. to quicktest/out
 RESULTS = os.environ.get("TV_RESULTS", os.path.join(ROOT, "results"))
 os.makedirs(RESULTS, exist_ok=True)
+# LaTeX tables: tables/ of the repository, or <TV_RESULTS>/tables for a run in another folder
+TABLES = (os.path.join(RESULTS, "tables") if "TV_RESULTS" in os.environ
+          else os.path.join(ROOT, "tables"))
 
 # ---- defaults (change here or on the command line) ----
 N_BOOTSTRAPS = 20          # 20 bootstraps (the assignment asks for at least 5)
