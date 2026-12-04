@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+# MSM component cache (rebuilt automatically, ~100 MB)
+results/cache/
+# run logs and temporary folders
+results/*.log
+results/k_run/
+# local development material (notes, quick tests, superseded runs); not part of the code
+dev/
