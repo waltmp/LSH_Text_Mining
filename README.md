@@ -12,8 +12,8 @@ of the title words, with a document-frequency (DF) filter, selects the pairs MSM
 Python 3.13 (3.10 or newer works).
 
 ```
-git clone https://github.com/waltmp/lsh-msm-shingles.git
-cd lsh-msm-shingles
+git clone https://github.com/waltmp/LSH_Text_mining.git
+cd LSH_Text_mining
 pip install -r requirements.txt
 ```
 
