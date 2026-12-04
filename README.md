@@ -118,7 +118,7 @@ dotted line for MSM on all pairs.
 | LSH (shingles) + MSM | 0.444 (0.015) | 0.381 | 0.539 | 0.047 |
 | LSH (shingles, DF) + MSM | 0.509 (0.012) | 0.477 | 0.554 | 0.015 |
 | LSH (shingles, DF, signature check) + MSM | 0.519 (0.015) | 0.505 | 0.547 | 0.0075 |
-| MSMP + MSM | 0.441 (0.012) | 0.411 | 0.499 | 0.147 |
+| MSMP + MSM | 0.441 (0.012) | 0.411 | 0.499 | 0.146 |
 | MSMP+ + MSM | 0.425 (0.010) | 0.349 | 0.553 | 0.378 |
 
 ## Structure
