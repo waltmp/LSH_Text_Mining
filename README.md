@@ -5,7 +5,7 @@ Multi-component Similarity Method (MSM); locality-sensitive hashing (LSH) on cha
 of the title words, with a document-frequency (DF) filter, selects the pairs MSM compares.
 
 **Result** (20 bootstraps): F1 rises from **0.411** for MSM on all pairs to **0.509** with
-**1.5%** of the comparisons, higher in **20 of 20** bootstraps.
+**1.5%** of the comparisons.
 
 ## Installation
 
