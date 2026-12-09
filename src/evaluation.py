@@ -32,7 +32,7 @@ def bootstrap_split(products, rng: np.random.Generator, mode: str | None = None)
     """One bootstrap split into (train, test) listing indices.
 
     stratified (default): every listing belongs to the stratum of its cluster size (the number
-      of listings with the same gold label, normalised modelID: 1, 2, 3 or 4; used only for
+      of listings with the same verbatim (exact) modelID: 1, 2, 3 or 4; used only for
       splitting and evaluation, never as a method input). Within every stratum of m listings,
       m listings are drawn with replacement; the distinct drawn listings (~63%) form the
       training set, the never-drawn listings the test set. As in van Dam et al. (2016), a product
@@ -47,8 +47,10 @@ def bootstrap_split(products, rng: np.random.Generator, mode: str | None = None)
         drawn = np.unique(rng.integers(0, N, N))
         return drawn, np.setdiff1d(np.arange(N), drawn)
     if mode == "stratified":
-        size = Counter(gold_label(p.model_id, "normalised") for p in products)   # strata never depend on --gold
-        stratum = np.array([size[gold_label(p.model_id, "normalised")] for p in products])
+        # strata always use the exact modelID, also with --gold normalised: the splits are
+        # then identical for both gold standards, so their results can be compared per bootstrap
+        size = Counter(gold_label(p.model_id, "exact") for p in products)
+        stratum = np.array([size[gold_label(p.model_id, "exact")] for p in products])
         drawn = []
         for s_ in sorted(set(stratum.tolist())):
             members = np.flatnonzero(stratum == s_)
@@ -57,7 +59,7 @@ def bootstrap_split(products, rng: np.random.Generator, mode: str | None = None)
         return drawn, np.setdiff1d(np.arange(N), drawn)
     groups = {}
     for i, p in enumerate(products):
-        groups.setdefault(gold_label(p.model_id, "normalised"), []).append(i)
+        groups.setdefault(gold_label(p.model_id, "exact"), []).append(i)
     strata = {}
     for label in sorted(groups):                       # deterministic order
         strata.setdefault(len(groups[label]), []).append(groups[label])
@@ -76,13 +78,13 @@ def make_splits(products, n_bootstraps: int, seed: int, mode: str | None = None)
     return [bootstrap_split(products, rng, mode) for _ in range(n_bootstraps)]
 
 
-GOLD_MODES = ("normalised", "exact")
+GOLD_MODES = ("exact", "normalised")
 
 
 def gold_mode() -> str:
-    """Gold standard in use: 'normalised' (default) or 'exact' (set by --gold; read from the
+    """Gold standard in use: 'exact' (default) or 'normalised' (set by --gold; read from the
     environment so that worker processes use the same mode)."""
-    mode = os.environ.get("TV_GOLD", "normalised")
+    mode = os.environ.get("TV_GOLD", "exact")
     if mode not in GOLD_MODES:
         raise ValueError(f"TV_GOLD must be one of {GOLD_MODES}, got {mode!r}")
     return mode

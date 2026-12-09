@@ -15,7 +15,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-# output folder; TV_RESULTS (or --out) redirects it, e.g. to quicktest/out
+# output folder; TV_RESULTS (or --out) redirects it, e.g. to a test folder
 RESULTS = os.environ.get("TV_RESULTS", os.path.join(ROOT, "results"))
 os.makedirs(RESULTS, exist_ok=True)
 # LaTeX tables: tables/ of the repository, or <TV_RESULTS>/tables for a run in another folder
@@ -57,10 +57,10 @@ def parse_args(description, extra=None):
                    help="(b, r) settings: 'targets' = closest to t = 0.05, 0.10, ... (b*r <= n), "
                         "'exact' = all b*r = n; default: targets for LSH only, exact for "
                         "LSH + MSM (every setting uses the whole signature)")
-    p.add_argument("--gold", choices=["normalised", "exact"], default="normalised",
-                   help="gold standard (evaluation and tuning only): normalised = modelIDs equal "
-                        "after lower-casing and removing non-alphanumerics (default); exact = "
-                        "verbatim modelIDs. Results of exact runs get the suffix _goldexact")
+    p.add_argument("--gold", choices=["exact", "normalised"], default="exact",
+                   help="gold standard (evaluation and tuning only): exact = verbatim modelIDs "
+                        "(default); normalised = modelIDs equal after lower-casing and removing "
+                        "non-alphanumerics. Results of normalised runs get the suffix _goldnorm")
     p.add_argument("--workers", type=int, default=int(os.environ.get("TV_WORKERS", os.cpu_count())),
                    help="parallel processes (default: env TV_WORKERS or the number of CPUs)")
     p.add_argument("--bootstrap", choices=["stratified", "plain", "cluster"], default="stratified",
@@ -91,12 +91,18 @@ def parse_args(description, extra=None):
     return args
 
 
+def gold_tag() -> str:
+    """'_goldnorm' for the normalised gold standard, '' for the default (exact modelIDs)."""
+    from src.evaluation import gold_mode
+    return "_goldnorm" if gold_mode() == "normalised" else ""
+
+
 def gold_suffix() -> str:
-    """Suffix of result files for the non-default settings: '_goldexact' for the exact gold
+    """Suffix of result files for the non-default settings: '_goldnorm' for the normalised gold
     standard, '_plain' for the unstratified bootstrap, plus the active options
     (src/rules.py: _diag, _cl, _df<θ>)."""
     from src.rules import options_tag
-    s = "_goldexact" if os.environ.get("TV_GOLD", "normalised") == "exact" else ""
+    s = gold_tag()
     b = os.environ.get("TV_BOOTSTRAP", "stratified")
     s += "" if b == "stratified" else f"_{b}"
     return options_tag() + s

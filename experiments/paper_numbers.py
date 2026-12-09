@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import BOOTSTRAP_SEED, RESULTS, ROOT  # noqa: E402
 from exact_jaccard import pc_at_budgets  # noqa: E402
 
-from src.evaluation import gold_label, make_splits, n_pairs, true_pairs  # noqa: E402
+from src.evaluation import gold_label, gold_mode, make_splits, n_pairs, true_pairs  # noqa: E402
 from src.lsh import represent_all  # noqa: E402
 from src.pipeline import _base_valid, load  # noqa: E402
 from src.rules import apply_df_filter, diag_conflicts  # noqa: E402
@@ -60,14 +60,14 @@ def main():
     print("== data")
     gold_all = true_pairs(P, range(N))
     same_shop = sum(P[k // N].shop == P[k % N].shop for k in gold_all)
-    print(f"listings {N}, duplicate pairs (normalised gold) {len(gold_all)}, all pairs {n_pairs(N)}")
+    print(f"listings {N}, duplicate pairs ({gold_mode()} gold) {len(gold_all)}, all pairs {n_pairs(N)}")
     print(f"duplicate pairs within the same shop: {same_shop} ({same_shop / len(gold_all):.1%})")
-    exact = true_pairs(P, range(N), "exact")
-    print(f"gold standard: verbatim modelIDs {len(exact)} duplicate pairs, normalised {len(gold_all)}; "
-          f"pairs that become duplicates only after normalising: {len(gold_all - exact)}, "
-          f"lost: {len(exact - gold_all)}")
+    exact, norm = true_pairs(P, range(N), "exact"), true_pairs(P, range(N), "normalised")
+    print(f"gold standard: verbatim modelIDs {len(exact)} duplicate pairs, normalised {len(norm)}; "
+          f"pairs that become duplicates only after normalising: {len(norm - exact)}, "
+          f"lost: {len(exact - norm)}")
     sizes = Counter(Counter(gold_label(p.model_id) for p in P).values())
-    print(f"cluster sizes (normalised): {dict(sorted(sizes.items()))}")
+    print(f"cluster sizes ({gold_mode()}): {dict(sorted(sizes.items()))}")
 
     print("\n== MSM on all pairs")
     msm = res("msm.csv")
@@ -168,11 +168,6 @@ def main():
               f"no brand conflict) = {c.mean():.1%} ({c.sum() / n_pairs(N):.1%} of all pairs); "
               f"true duplicate pairs removed: {gold_conf}")
     print(f"listings with a diagonal: {np.mean([d is not None for d in diags]):.1%}")
-
-    print("\n== gold standard comparison (gold_standard.csv)")
-    gs = res("gold_standard.csv")
-    if gs is not None:
-        print(gs.round(4).to_string(index=False))
 
 
 if __name__ == "__main__":

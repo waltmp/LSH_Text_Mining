@@ -4,8 +4,9 @@ Code for the paper. Duplicate TV listings from four Web shops are detected with 
 Multi-component Similarity Method (MSM); locality-sensitive hashing (LSH) on character shingles
 of the title words, with a document-frequency (DF) filter, selects the pairs MSM compares.
 
-**Result** (20 bootstraps): F1 rises from **0.411** for MSM on all pairs to **0.509** with
-**1.5%** of the comparisons.
+**Result** (20 bootstraps, run of 9 December 2026): F1 rises from **0.426** for MSM on all
+pairs to **0.492** with **1.4%** of the comparisons. The
+baselines MSMP and MSMP+ reach **0.481** and **0.427**.
 
 ## Installation
 
@@ -21,29 +22,30 @@ pip install -r requirements.txt
 
 `data/TVs-all-merged.json` (included, 2.4 MB): the 1,624 televisions from Amazon, Newegg,
 Best Buy and TheNerds used by van Dam et al. (2016) and Hartveld et al. (2018), grouped by
-modelID. The modelID is used only as the gold standard (458 duplicate pairs after normalising),
+modelID. The modelID is used only for the gold standard and the bootstrap strata (both use the
+verbatim modelID),
 never as an input of the method.
 
 ## Reproducing everything
 
 ```
 cd experiments
-TV_WORKERS=4 bash run_all.sh 2>&1 | tee ../results/run_all.log
+TV_WORKERS=3 bash run_all.sh 2>&1 | tee ../results/run_all.log
 ```
 
-About 2.5 hours on a laptop with 4 worker processes (`TV_WORKERS`; each worker needs about
-300 MB). The first run also builds the MSM component cache (`results/cache/`, about 40 MB,
+Measured: 3 h 10 min on a laptop with 8 GB RAM and 3 worker processes (`TV_WORKERS=3`; each
+worker needs about 300 MB, more during the signature check and `br_analysis.py`; with 8 GB, 4
+workers ran out of memory, and `br_analysis.py` once ran out of memory with 3 workers and was rerun with `TV_WORKERS=2`). The first run also builds the MSM component cache (`results/cache/`, about 40 MB,
 5 minutes). Results go to `results/`, LaTeX tables to `tables/`.
 
 | step (from `experiments/`) | time |
 |---|---|
-| `python run_msm.py` (MSM on all pairs; also `--conflict ignore`, `--cleaning basic`) | 4 + 6 + 10 min |
-| `python run_lsh.py ...` and `python run_lsh_msm.py ...` per method (see `run_all.sh`) | 5–12 min each, 13 runs |
-| `python br_analysis.py` | 10 min |
-| `python k_sensitivity.py --with-msm --bootstraps 5` | 20 min |
-| `python hash_vs_perm.py` | 14 min |
-| exact gold standard (`--gold exact`) and `python gold_variant.py` | 15 min |
-| `python selected_results.py`, `summary_tables.py`, `paper_numbers.py`, `appendix_numbers.py` | 5 min |
+| `python run_msm.py` (MSM on all pairs; also `--conflict ignore`, `--cleaning basic`) | 5 + 7 + 5 min |
+| `python run_lsh.py ...` and `python run_lsh_msm.py ...` per method (see `run_all.sh`) | 5–17 min each, 12 runs; shingles with k tuned 39 min |
+| `python br_analysis.py` | 6 min |
+| `python k_sensitivity.py --with-msm --bootstraps 5` | 11 min |
+| `python hash_vs_perm.py` | 11 min |
+| `python selected_results.py`, `paired_differences.py`, `summary_tables.py`, `paper_numbers.py`, `appendix_numbers.py` | 1 min |
 | `python plots/make_figures.py --ours words_kauto --extra "words_kauto_dfauto=LSH (shingles, DF)"` (from the root) | 1 min |
 
 ## Paper figures and tables
@@ -61,7 +63,10 @@ About 2.5 hours on a laptop with 4 worker processes (`TV_WORKERS`; each worker n
 | Appendix: S-curve | `experiments/br_analysis.py`, `plots/make_figures.py` | `results/fig_br_scurve.pdf` |
 | Appendix: hash functions vs. permutations | `experiments/hash_vs_perm.py`, `plots/make_figures.py` | `results/fig_hash_vs_perm.pdf` |
 | Table 1 | `experiments/selected_results.py`, `experiments/summary_tables.py` | `results/selected_results.csv`, `tables/selected_results.tex` |
-| Gold standard comparison | `experiments/gold_variant.py` | `tables/gold_standard.tex` |
+| paired differences per bootstrap (incl. signature-check variants) | `experiments/paired_differences.py` | `results/paired_differences.csv` |
+| MSM variants (titleSim −1, basic cleaning) | `experiments/run_msm.py --conflict ignore / --cleaning basic`, `experiments/appendix_numbers.py` | `results/msm_conflict_ignore.csv`, `results/msm_cleaning_basic.csv` |
+| title vs. attribute values | `experiments/ablation_specs.py` | `results/ablation_specs.csv` |
+| diagonal rule | `experiments/paper_numbers.py` | `results/paper_numbers.txt` |
 | numbers in the text and appendix | `experiments/paper_numbers.py`, `experiments/appendix_numbers.py` | `results/paper_numbers.txt`, `results/appendix_numbers.txt` |
 
 Versions of the Fig. 1 panels (2.4 × 1.8 inch each): `_lin` (x-axis 0–0.6 for PC and F1,
@@ -101,9 +106,11 @@ dotted line for MSM on all pairs.
 ## Evaluation protocol
 
 - 20 bootstraps (seed 2026), identical for every method, stratified by cluster size (1–4
-  listings per product): within every stratum of m listings, m listings are drawn with
+  listings with the same verbatim modelID): within every stratum of m listings, m listings are drawn with
   replacement; drawn listings (~63%) are the training set, the others the test set.
-- Gold standard: modelIDs equal after lower-casing and removing non-alphanumeric characters.
+- Gold standard: verbatim (exact) modelIDs, the same definition as the strata (399 duplicate
+  pairs). Option `--gold normalised` (not used in the paper): modelIDs equal after lower-casing
+  and removing non-alphanumeric characters (result files get the suffix `_goldnorm`).
 - All choices are made on the training set of each bootstrap: the MSM parameters (grid search
   on F1, β = 0 fixed), k, θ, and the (b, r) setting reported for a method (highest training F1,
   `experiments/selected_results.py`).
@@ -114,12 +121,13 @@ dotted line for MSM on all pairs.
 
 | method | F1 (s.e.) | precision | recall | fraction of comparisons |
 |---|---|---|---|---|
-| MSM, all pairs | 0.411 (0.009) | 0.327 | 0.564 | 1 |
-| LSH (shingles) + MSM | 0.444 (0.015) | 0.381 | 0.539 | 0.047 |
-| LSH (shingles, DF) + MSM | 0.509 (0.012) | 0.477 | 0.554 | 0.015 |
-| LSH (shingles, DF, signature check) + MSM | 0.519 (0.015) | 0.505 | 0.547 | 0.0075 |
-| MSMP + MSM | 0.441 (0.012) | 0.411 | 0.499 | 0.146 |
-| MSMP+ + MSM | 0.425 (0.010) | 0.349 | 0.553 | 0.378 |
+| MSM, all pairs | 0.426 (0.013) | 0.324 | 0.639 | 1 |
+| LSH (shingles) + MSM | 0.453 (0.014) | 0.381 | 0.566 | 0.027 |
+| LSH (shingles, DF) + MSM | 0.492 (0.015) | 0.454 | 0.557 | 0.014 |
+| LSH (shingles, DF, signature check) + MSM | 0.519 (0.014) | 0.509 | 0.550 | 0.0052 |
+| MSMP + MSM | 0.481 (0.013) | 0.462 | 0.514 | 0.0070 |
+| MSMP + MSM, signature check | 0.531 (0.011) | 0.539 | 0.528 | 0.0045 |
+| MSMP+ + MSM | 0.427 (0.012) | 0.338 | 0.597 | 0.403 |
 
 ## Structure
 
@@ -134,7 +142,7 @@ tables/        LaTeX tables
 
 Options of the experiment scripts (`experiments/common.py`): `--rep words|msmp|msmpplus`,
 `--k K|auto`, `--df-filter THETA|auto`, `--sig-check`, `--bootstraps N`, `--bootstrap
-stratified|plain|cluster`, `--gold normalised|exact`, `--workers N`; tested but not used in the
+stratified|plain|cluster`, `--gold exact|normalised`, `--workers N`; tested but not used in the
 results: `--diag-rule TOL`, `--constraint-lsh`.
 
 ## References

@@ -37,20 +37,21 @@ def signatures_for(products, rep, k, n, train=None, theta=_ENV):
 def representation_per_bootstrap(products, splits, args):
     """(k, θ) per bootstrap: fixed values, or tuned on each training set (--k / --df-filter auto)."""
     import os
-    from common import RESULTS, tag
+    from common import RESULTS, gold_tag, tag
     from tuning import per_bootstrap
     from src.evaluation import bootstrap_mode
     th = df_filter()
     if th == "tune":   # θ is chosen later on training F1 (run_lsh_msm.py); here only k
         th_k = None
         name = (f"tuning_{args.rep}" + (f"_k{args.k}" if args.rep == "words" else "")
-                + f"_{bootstrap_mode()}_{len(splits)}bs.csv")
+                + f"_{bootstrap_mode()}_{len(splits)}bs{gold_tag()}.csv")
         ks = per_bootstrap(products, splits, args.rep, args.k, th_k, args.workers,
                            os.path.join(RESULTS, name))
         return [(k, "tune") for k, _ in ks]
     name = (f"tuning_{args.rep}" + (f"_k{args.k}" if args.rep == "words" else "")
             + ("" if th is None else ("_dfauto" if th == "auto" else f"_df{th:g}"))
-            + f"_{bootstrap_mode()}_{len(splits)}bs.csv")   # independent of --sig-check etc.
+            + f"_{bootstrap_mode()}_{len(splits)}bs{gold_tag()}.csv")   # independent of --sig-check etc.;
+    # k and θ are tuned on training PC, which depends on the gold standard: one cache per gold
     return per_bootstrap(products, splits, args.rep, args.k, th, args.workers,
                          os.path.join(RESULTS, name))
 
@@ -63,7 +64,7 @@ def allowed_keys(products):
     return _ALLOWED["keys"]
 
 
-def signature_check(sig, cand, t, N, chunk=50_000):
+def signature_check(sig, cand, t, N, chunk=10_000):
     """Keep the candidate pairs whose signatures agree in at least a share t of all rows
     (the estimated Jaccard similarity, LSH slides: 'check that candidate pairs really do
     have similar signatures'). Done in chunks to bound memory."""

@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Reruns every experiment of the paper in the right order (20 stratified bootstraps).
 #   cd experiments && bash run_all.sh 2>&1 | tee ../results/run_all.log
-# Runtime about 3 hours with 4 worker processes (TV_WORKERS=4) on a laptop; the first run also
+# Runtime about 3 h 10 min with 3 worker processes (TV_WORKERS=3) on a laptop with 8 GB RAM; the first run also
 # builds the MSM component cache (results/cache, about 5 min).
 set -e
 PY=${PY:-python}
 export PYTHONIOENCODING=utf-8
 cd "$(dirname "$0")"
 step() { echo; echo "=== $(date +%H:%M) $*"; }
+
+# the cached (k, θ) choices per bootstrap (tuning_*.csv) do not record the splits they were tuned
+# on: remove them, so that a full run always tunes on its own splits
+rm -f ../results/tuning_*.csv
 
 step "bootstrap statistics";        $PY bootstrap_stats.py --compare
 
@@ -29,7 +33,7 @@ for rep in msmp msmpplus; do
     step "$rep $opts";              $PY run_lsh.py --rep $rep $opts; $PY run_lsh_msm.py --rep $rep $opts
   done
 done
-# shingles with fixed k = 7 (used by fig_k, br_analysis and gold_variant; k = 7 is also
+# shingles with fixed k = 7 (used by fig_k and br_analysis; k = 7 is also
 # the value the per-bootstrap tuning selects)
 step "shingles k = 7";              $PY run_lsh.py --rep words; $PY run_lsh_msm.py --rep words
 
@@ -45,15 +49,8 @@ for f in $KDIR/*.csv; do case "$(basename $f)" in *_k7.csv) ;; *) cp "$f" ../res
 rm -rf $KDIR
 step "hash functions vs permutations"; $PY hash_vs_perm.py
 
-# exact (verbatim) gold standard for the comparison table
-step "exact gold: MSM";             $PY run_msm.py --gold exact
-for rep in words msmp msmpplus; do
-  step "exact gold: LSH + MSM $rep"; $PY run_lsh_msm.py --rep $rep --gold exact
-done
-step "gold standard comparison";    $PY gold_variant.py
-
 # headline numbers (every choice on training data), tables, figures
-step "selected results";            $PY selected_results.py
+step "selected results";            $PY selected_results.py; $PY paired_differences.py
 step "tables";                      $PY summary_tables.py
 step "numbers for the text";        $PY paper_numbers.py; $PY appendix_numbers.py
 step "figures"

@@ -254,7 +254,8 @@ def draw_panel(ax, col, mode, methods, msm_line):
     cols = ["fraction", "PQ", "PC", "F1star"] if col != "F1" else ["fraction", "F1"]
     for label, color, style, lm in methods:
         if lm:
-            line(ax, by_setting(lm, cols), col, color, label, style,
+            # lines without markers: keep only the line style ('-o' -> '-', '-.^' -> '-.')
+            line(ax, by_setting(lm, cols), col, color, label, style.rstrip("osD^dv*"),
                  min_frac=1e-12 if mode == "log" else 0, band=True)   # log: no zero fractions
     if col == "F1" and msm_line:
         m, se = msm_line

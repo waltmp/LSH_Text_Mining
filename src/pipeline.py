@@ -32,9 +32,9 @@ MU_GRID = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 EPS_GRID = [round(x, 2) for x in np.arange(0.10, 0.901, 0.05)]
 
 # Grid for MSM after LSH, which is tuned again for every (b, r) and bootstrap. To keep
-# that feasible, gamma is restricted to the values the full grid search mostly selected
-# for MSM on all pairs (0.7 or 0.8 in 14 of 20 bootstraps); alpha, mu and epsilon keep
-# their full grids, beta = 0 as everywhere. A smaller grid can only lower the F1 of LSH + MSM.
+# that feasible, gamma is restricted to the values the full grid search mostly selects
+# for MSM on all pairs (0.7 and 0.8); alpha, mu and epsilon keep their full grids,
+# beta = 0 as everywhere. A smaller grid can only lower the training F1 of LSH + MSM.
 FULL_GRID = {"gamma": GAMMA_GRID, "alpha": ALPHA_GRID, "beta": BETA_GRID, "mu": MU_GRID}
 LSH_GRID = {"gamma": [0.7, 0.8], "alpha": ALPHA_GRID, "beta": BETA_GRID, "mu": MU_GRID}
 

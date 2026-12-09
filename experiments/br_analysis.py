@@ -41,7 +41,7 @@ from multiprocessing import Pool
 import os
 
 import numpy as np
-from common import BOOTSTRAP_SEED, RESULTS, TABLES, gold_suffix, parse_args, settings_for
+from common import BOOTSTRAP_SEED, RESULTS, TABLES, gold_suffix, gold_tag, parse_args, settings_for
 from lsh_setup import candidates, signatures_for
 from scipy import sparse
 
@@ -65,7 +65,7 @@ DF_TAG = "words_kauto_dfauto"
 def df_tuning(n_bootstraps):
     """(k, θ) per bootstrap of the DF variant, as chosen in the main results."""
     from src.evaluation import bootstrap_mode
-    path = os.path.join(RESULTS, f"tuning_{DF_TAG}_{bootstrap_mode()}_{n_bootstraps}bs.csv")
+    path = os.path.join(RESULTS, f"tuning_{DF_TAG}_{bootstrap_mode()}_{n_bootstraps}bs{gold_tag()}.csv")
     if not os.path.exists(path):
         raise SystemExit(f"{path} not found: run  python run_lsh_msm.py --rep words --k auto "
                          f"--df-filter auto  first")

@@ -97,16 +97,22 @@ class MinHasher:
         self.b = rng.integers(0, PRIME, n, dtype=np.int64)
 
     def signatures(self, sets) -> np.ndarray:
-        """Signature matrix of shape (n, number of sets)."""
-        # sorted, so that shingle ids (and thus the signatures) do not depend on
-        # Python's randomised string hashing / set iteration order
+        """Signature matrix M of shape (n, number of sets), computed row by row (the MinHash
+        algorithm of the LSH lecture): M(i, c) starts at infinity (here p); for every row r
+        (feature) h_i(r) is computed once for all i, and for every column c that has a 1 in
+        row r, M(i, c) = min(M(i, c), h_i(r))."""
+        # rows are numbered in sorted order, so that the row ids (and thus the signatures)
+        # do not depend on Python's randomised string hashing / set iteration order
         vocab = {t: i for i, t in enumerate(sorted(set().union(*sets)))}
-        sig = np.full((self.n, len(sets)), PRIME, dtype=np.int64)
+        cols_of_row = [[] for _ in vocab]     # the columns c with a 1 in row r
         for c, s in enumerate(sets):
-            x = np.fromiter((vocab[t] for t in s), dtype=np.int64)
-            # (a*x + b) mod p for all hash functions and all shingles; keep the minimum
-            h = (np.outer(self.a, x) % PRIME + self.b[:, None]) % PRIME
-            sig[:, c] = h.min(axis=1)
+            for t in s:
+                cols_of_row[vocab[t]].append(c)
+        sig = np.full((self.n, len(sets)), PRIME, dtype=np.int64)
+        for r, cols in enumerate(cols_of_row):
+            h = (self.a * r % PRIME + self.b) % PRIME          # h_i(r) for i = 1..n, once per row
+            cols = np.array(cols, dtype=np.int64)
+            sig[:, cols] = np.minimum(sig[:, cols], h[:, None])
         return sig
 
 
