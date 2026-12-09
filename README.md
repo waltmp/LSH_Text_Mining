@@ -1,6 +1,6 @@
-# Scalable Product Duplicate Detection with Word-Level Character Shingles for LSH
+# Scalable Product Duplicate Detection with Document-Frequency Filtered Shingles for LSH
 
-Code for the paper. Duplicate TV listings from four Web shops are detected with the
+Code for the paper. Duplicate TV listings from four web shops are detected with the
 Multi-component Similarity Method (MSM); locality-sensitive hashing (LSH) on character shingles
 of the title words, with a document-frequency (DF) filter, selects the pairs MSM compares.
 
@@ -13,8 +13,8 @@ baselines MSMP and MSMP+ reach **0.481** and **0.427**.
 Python 3.13 (3.10 or newer works).
 
 ```
-git clone https://github.com/waltmp/LSH_Text_mining.git
-cd LSH_Text_mining
+git clone https://github.com/waltmp/lsh-df-shingles.git
+cd lsh-df-shingles
 pip install -r requirements.txt
 ```
 
@@ -123,7 +123,7 @@ dotted line for MSM on all pairs.
 |---|---|---|---|---|
 | MSM, all pairs | 0.426 (0.013) | 0.324 | 0.639 | 1 |
 | LSH (shingles) + MSM | 0.453 (0.014) | 0.381 | 0.566 | 0.027 |
-| LSH (shingles, DF) + MSM | 0.492 (0.015) | 0.454 | 0.557 | 0.014 |
+| LSH (shingles, DF) + MSM | 0.492 (0.015) | 0.453 | 0.557 | 0.014 |
 | LSH (shingles, DF, signature check) + MSM | 0.519 (0.014) | 0.509 | 0.550 | 0.0052 |
 | MSMP + MSM | 0.481 (0.013) | 0.462 | 0.514 | 0.0070 |
 | MSMP + MSM, signature check | 0.531 (0.011) | 0.539 | 0.528 | 0.0045 |
